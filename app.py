@@ -1,12 +1,13 @@
-import os
 import logging
-from slack_bolt import App
-from slack_bolt.adapter.socket_mode import SocketModeHandler
-from slack_sdk.errors import SlackApiError
-from dotenv import load_dotenv
-import check_master_doc
+import os
 import threading
 import time
+
+from dotenv import load_dotenv
+from slack_bolt import App
+from slack_bolt.adapter.socket_mode import SocketModeHandler
+
+import check_master_doc
 
 load_dotenv()
 

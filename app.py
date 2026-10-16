@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO)
 app = App(token=os.environ["BOT_TOKEN"])
 client = app.client
 
-default_channel_to_send_messages = "C0C5F0NHQPQ"
+default_channel_to_send_messages = "C0C5HEG2AFL"
 
 @app.command("/get-upcoming-tournaments")
 def upcoming_tournaments(ack, say, command):

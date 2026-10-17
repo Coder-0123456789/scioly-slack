@@ -83,7 +83,9 @@ def get_person_events(person_name):
     person_name = person_name.lower().strip()
     other = {
         "andrew kwac": "andrew k",
-        "andrew song-liang": "andrew s"
+        "andrew song-liang": "andrew s",
+        "benjamin lin": "benjamin lin",
+        "benjamin lee": "benjamin lee",
     }
 
     person_name = other.get(person_name, person_name.split()[0])

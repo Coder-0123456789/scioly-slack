@@ -22,7 +22,7 @@ class Person:
                 f"```Team: {self.data["Team"]}```"
              },
             {"type": "mrkdwn", "text":
-                f"```Events: {", ".join(self.events)}```"
+                f"```Events: {", ".join([i.data["Event"] for i in self.events])}```"
              }
         ]
 

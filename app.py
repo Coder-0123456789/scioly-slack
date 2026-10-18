@@ -54,28 +54,17 @@ def search_person(ack, say, command):
 def handle_message_events(body):
     pass
 
-def send_if_tournament_close():
-    if default_channel_to_send_messages:
-        blocks = check_master_doc.get_tournament_if_less_than_7_days()
-        if blocks:
-            client.chat_postMessage(
-                channel=default_channel_to_send_messages,
-                attachments=[
-                    {
-                        "color": "#36a64f",
-                        "blocks": blocks
-                    }
-                ]
-            )
+def update():
+    check_master_doc.update()
 
 def loop():
     while True:
+        time.sleep(60)
+
         try:
-            send_if_tournament_close()
+            update()
         except Exception as e:
             print("Error:", e)
-
-        time.sleep(60)
 
 threading.Thread(target=loop, daemon=True).start()
 

@@ -1,6 +1,11 @@
+import datetime
+import re
 import requests
 import csv
 import io
+from classes import *
+
+__all__ = ["load"]
 
 SHEET_ID = "1q7k6jKzm7_2Mj6uzmzkGJFDkUBP5TA0_CHYHg4Q0YOE"
 
@@ -37,6 +42,40 @@ def load_tournaments():
                 "time": row[4]
             })
 
+    for i, tournament in enumerate(tournaments):
+        new_dates = []
+
+        for entry in tournament["dates"]:
+            raw = entry["date"]
+            time = entry["time"]
+
+            matches = re.findall(r"(\d{1,2})/(\d{1,2})", raw)
+
+            if len(matches) == 1:
+                month, day = map(int, matches[0])
+
+                extra = re.search(r"/\d{1,2},\s*(\d{1,2})", raw)
+                days = [day]
+
+                if extra:
+                    days.append(int(extra.group(1)))
+
+                pairs = [(month, d) for d in days]
+            else:
+                pairs = [(int(m), int(d)) for m, d in matches]
+
+            for month, day in pairs:
+                year = 2026 if month >= 8 else 2027
+
+                new_dates.append({
+                    "date": datetime.date(year, month, day),
+                    "time": time
+                })
+
+        tournament["dates"] = new_dates
+
+        tournaments[i] = Tournament(tournament)
+
     return tournaments
 
 def load_tab(gid, dictreader=True):
@@ -52,13 +91,65 @@ def load_tab(gid, dictreader=True):
 
     return data
 
-def get_directory():
-    directory = load_tab(2081010834)
-    return directory
+def get_person_events(person_name, events_vs_teams):
+    person_name = person_name.lower().strip()
+    other = {
+        "andrew kwac": "andrew k",
+        "andrew song-liang": "andrew s",
+        "benjamin lin": "benjamin lin",
+        "benjamin lee": "benjamin lee",
+    }
 
-def load_events_vs_teams():
-    return load_tab(1757431515)
+    person_name = other.get(person_name, person_name.split()[0])
+    person_events = []
+    for event in events_vs_teams:
+        for team in ("Red", "Blue", "Yellow", "Green"):
+            for name in event[team].split(","):
+                print(person_name, name)
+                if person_name == name.lower().strip():
+                    person_events.append(event["Event"])
+
+    return person_events
+
+def load_scioly(tournaments):
+    other = {
+        "andrew kwac": "andrew k",
+        "andrew song-liang": "andrew s",
+        "benjamin lin": "benjamin lin",
+        "benjamin lee": "benjamin lee",
+    }
+
+    directory = load_tab(2081010834)
+    events_vs_teams = load_tab(1757431515)
+
+    people = []
+    for person_data in directory:
+        people.append(Person(person_data, []))
+
+    scioly = Scioly([], tournaments, people)
+    for team_name in ("Red", "Blue", "Yellow", "Green"):
+        team = Team(team_name, [])
+        for event_data in events_vs_teams:
+            event = Event([], event_data)
+            for person in people:
+                search_name = person.data["Name"].lower().strip()
+                search_name = other.get(search_name, search_name.split()[0])
+                for name in event_data[team_name].split(","):
+                    if search_name == name.lower().strip():
+                        person.events.append(event)
+                        event.people.append(person)
+
+            team.events.append(event)
+
+        scioly.teams.append(team)
+
+    return scioly
+
+def load():
+    tournaments = load_tournaments()
+    scioly = load_scioly(tournaments)
+    return scioly
 
 if __name__ == "__main__":
-    data = load_tournaments()
+    data = load()
     print(data)

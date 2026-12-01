@@ -3,6 +3,9 @@ import datetime
 class Tournament:
     def __init__(self, json_data):
         self.data = json_data
+
+    def is_upcoming(self):
+        return self.data["dates"][0]["date"] > datetime.date.today()
         
     def add_to_blocks(self, blocks):
         header = {"type": "section", "text":

@@ -15,7 +15,9 @@ def get_upcoming():
         }
 	}]
 
-    for tournament in tournaments:
+    upcoming_tournaments = [i for i in tournaments if i.is_upcoming()]
+
+    for tournament in upcoming_tournaments:
         tournament.add_to_blocks(blocks)
 
     return blocks

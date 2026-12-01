@@ -16,13 +16,10 @@ logging.basicConfig(level=logging.INFO)
 app = App(token=os.environ["BOT_TOKEN"])
 client = app.client
 
-default_channel_to_send_messages = "C0C5HEG2AFL"
+allen_user_id = "<!U0C5DM42RC5>"
 
 @app.command("/get-upcoming-tournaments")
 def upcoming_tournaments(ack, say, command):
-    global default_channel_to_send_messages
-    if default_channel_to_send_messages == "":
-        default_channel_to_send_messages = command["channel_id"]
     ack()
     say(
         text=f"<@{command["user_id"]}> requested /get-upcoming-tournaments",
@@ -59,12 +56,12 @@ def update():
 
 def loop():
     while True:
-        time.sleep(60)
-
         try:
             update()
         except Exception as e:
             print("Error:", e)
+
+        time.sleep(3600)
 
 threading.Thread(target=loop, daemon=True).start()
 

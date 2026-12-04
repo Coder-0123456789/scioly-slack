@@ -33,9 +33,6 @@ def upcoming_tournaments(ack, say, command):
 
 @app.command("/search-person")
 def search_person(ack, say, command):
-    global default_channel_to_send_messages
-    if default_channel_to_send_messages == "":
-        default_channel_to_send_messages = command["channel_id"]
     ack()
     say(
         text=f"<@{command["user_id"]}> requested /search-person",
